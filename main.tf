@@ -16,6 +16,13 @@ resource "azurerm_nat_gateway" "this" {
   sku_name                = var.sku_name
   idle_timeout_in_minutes = var.idle_timeout_in_minutes
   zones                   = length(var.zones) > 0 ? var.zones : null
+
+  timeouts {
+    create = var.timeouts.create
+    read   = var.timeouts.read
+    update = var.timeouts.update
+    delete = var.timeouts.delete
+  }
 }
 
 resource "azurerm_nat_gateway_public_ip_association" "this" {
@@ -23,6 +30,12 @@ resource "azurerm_nat_gateway_public_ip_association" "this" {
 
   nat_gateway_id       = azurerm_nat_gateway.this.id
   public_ip_address_id = each.value
+
+  timeouts {
+    create = var.association_timeouts.create
+    read   = var.association_timeouts.read
+    delete = var.association_timeouts.delete
+  }
 }
 
 resource "azurerm_nat_gateway_public_ip_prefix_association" "this" {
@@ -30,6 +43,12 @@ resource "azurerm_nat_gateway_public_ip_prefix_association" "this" {
 
   nat_gateway_id      = azurerm_nat_gateway.this.id
   public_ip_prefix_id = each.value
+
+  timeouts {
+    create = var.association_timeouts.create
+    read   = var.association_timeouts.read
+    delete = var.association_timeouts.delete
+  }
 }
 
 resource "azurerm_subnet_nat_gateway_association" "this" {
@@ -37,4 +56,10 @@ resource "azurerm_subnet_nat_gateway_association" "this" {
 
   subnet_id      = each.value
   nat_gateway_id = azurerm_nat_gateway.this.id
+
+  timeouts {
+    create = var.association_timeouts.create
+    read   = var.association_timeouts.read
+    delete = var.association_timeouts.delete
+  }
 }

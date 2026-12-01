@@ -61,6 +61,25 @@ module "nat_gateway" {
 - [`examples/complete`](./examples/complete) - a zonal NAT gateway with a public IP and a prefix,
   serving multiple subnets.
 
+## Upgrading from 4.x
+
+5.x requires azurerm `>= 5.0.0, < 6.0.0`. No resource had an argument removed or renamed in azurerm
+5, so no input changes: a 4.x call works unchanged. The new inputs are optional: `timeouts` on the
+NAT gateway, and `association_timeouts` on its public IP, public IP prefix and subnet associations.
+
+azurerm 5 registers no resource providers by default, so the calling stack's provider block must
+register `Microsoft.Network` (or the subscription must already have it registered):
+
+```hcl
+provider "azurerm" {
+  features {}
+
+  resource_providers_to_register = [
+    "Microsoft.Network",
+  ]
+}
+```
+
 ## Developing
 
 Local work needs **PowerShell 7+** and **[`just`](https://github.com/casey/just)**, because the recipes
@@ -102,15 +121,15 @@ The Requirements, Providers, Inputs, Outputs, and Resources below are generated 
 ## Requirements
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.9.0, < 2.0.0 |
-| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | >= 4.0.0, < 5.0.0 |
+| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | >= 5.0.0, < 6.0.0 |
 
 ## Providers
 
 | Name | Version |
-|------|---------|
-| <a name="provider_azurerm"></a> [azurerm](#provider\_azurerm) | >= 4.0.0, < 5.0.0 |
+| ---- | ------- |
+| <a name="provider_azurerm"></a> [azurerm](#provider\_azurerm) | >= 5.0.0, < 6.0.0 |
 
 ## Modules
 
@@ -119,7 +138,7 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [azurerm_nat_gateway.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/nat_gateway) | resource |
 | [azurerm_nat_gateway_public_ip_association.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/nat_gateway_public_ip_association) | resource |
 | [azurerm_nat_gateway_public_ip_prefix_association.this](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/nat_gateway_public_ip_prefix_association) | resource |
@@ -128,7 +147,8 @@ No modules.
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
+| <a name="input_association_timeouts"></a> [association\_timeouts](#input\_association\_timeouts) | Optional create, read and delete durations for every public IP, public IP prefix and subnet association (for example "30m"); any left unset keep the provider default. | <pre>object({<br/>    create = optional(string)<br/>    read   = optional(string)<br/>    delete = optional(string)<br/>  })</pre> | `{}` | no |
 | <a name="input_idle_timeout_in_minutes"></a> [idle\_timeout\_in\_minutes](#input\_idle\_timeout\_in\_minutes) | TCP idle timeout in minutes (4 to 120). | `number` | `4` | no |
 | <a name="input_location"></a> [location](#input\_location) | Azure region for the NAT gateway. | `string` | n/a | yes |
 | <a name="input_name"></a> [name](#input\_name) | Name of the NAT gateway. | `string` | n/a | yes |
@@ -138,12 +158,13 @@ No modules.
 | <a name="input_sku_name"></a> [sku\_name](#input\_sku\_name) | NAT gateway SKU. Standard or StandardV2. | `string` | `"Standard"` | no |
 | <a name="input_subnet_associations"></a> [subnet\_associations](#input\_subnet\_associations) | Subnets to attach this NAT gateway to, keyed by subnet name with the subnet id as the value. | `map(string)` | `{}` | no |
 | <a name="input_tags"></a> [tags](#input\_tags) | Tags to apply to the NAT gateway. | `map(string)` | `{}` | no |
+| <a name="input_timeouts"></a> [timeouts](#input\_timeouts) | Optional create, read, update and delete durations for the NAT gateway (for example "30m"); any left unset keep the provider default. | <pre>object({<br/>    create = optional(string)<br/>    read   = optional(string)<br/>    update = optional(string)<br/>    delete = optional(string)<br/>  })</pre> | `{}` | no |
 | <a name="input_zones"></a> [zones](#input\_zones) | Availability zones for the NAT gateway. Standard supports at most one zone; StandardV2 must omit zones (it is zone-redundant by default). | `list(string)` | `[]` | no |
 
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_id"></a> [id](#output\_id) | The id of the NAT gateway. |
 | <a name="output_name"></a> [name](#output\_name) | The name of the NAT gateway. |
 | <a name="output_nat_gateway"></a> [nat\_gateway](#output\_nat\_gateway) | The full azurerm\_nat\_gateway resource. |

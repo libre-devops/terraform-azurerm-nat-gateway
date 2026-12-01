@@ -61,6 +61,25 @@ module "nat_gateway" {
 - [`examples/complete`](./examples/complete) - a zonal NAT gateway with a public IP and a prefix,
   serving multiple subnets.
 
+## Upgrading from 4.x
+
+5.x requires azurerm `>= 5.0.0, < 6.0.0`. No resource had an argument removed or renamed in azurerm
+5, so no input changes: a 4.x call works unchanged. The new inputs are optional: `timeouts` on the
+NAT gateway, and `association_timeouts` on its public IP, public IP prefix and subnet associations.
+
+azurerm 5 registers no resource providers by default, so the calling stack's provider block must
+register `Microsoft.Network` (or the subscription must already have it registered):
+
+```hcl
+provider "azurerm" {
+  features {}
+
+  resource_providers_to_register = [
+    "Microsoft.Network",
+  ]
+}
+```
+
 ## Developing
 
 Local work needs **PowerShell 7+** and **[`just`](https://github.com/casey/just)**, because the recipes

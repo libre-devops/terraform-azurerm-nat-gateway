@@ -1,3 +1,13 @@
+variable "association_timeouts" {
+  description = "Optional create, read and delete durations for every public IP, public IP prefix and subnet association (for example \"30m\"); any left unset keep the provider default."
+  type = object({
+    create = optional(string)
+    read   = optional(string)
+    delete = optional(string)
+  })
+  default = {}
+}
+
 variable "idle_timeout_in_minutes" {
   description = "TCP idle timeout in minutes (4 to 120)."
   type        = number
@@ -62,6 +72,17 @@ variable "tags" {
   description = "Tags to apply to the NAT gateway."
   type        = map(string)
   default     = {}
+}
+
+variable "timeouts" {
+  description = "Optional create, read, update and delete durations for the NAT gateway (for example \"30m\"); any left unset keep the provider default."
+  type = object({
+    create = optional(string)
+    read   = optional(string)
+    update = optional(string)
+    delete = optional(string)
+  })
+  default = {}
 }
 
 variable "zones" {
